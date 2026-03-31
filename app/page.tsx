@@ -34,30 +34,6 @@ export default function Home() {
           </Link>
         ))}
       </div>
-
-      <div className="mt-16 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-center">
-        <h3 className="text-lg font-semibold mb-2">Get new tools in your inbox</h3>
-        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-          I'm building new tools regularly. Subscribe to get notified.
-        </p>
-        <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-          <input
-            type="email"
-            placeholder="your@email.com"
-            className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800"
-            required
-          />
-          <button
-            type="submit"
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-          >
-            Subscribe
-          </button>
-        </form>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
-          No spam. Unsubscribe anytime.
-        </p>
-      </div>
     </div>
   );
 }
