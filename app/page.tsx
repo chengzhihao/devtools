@@ -6,6 +6,11 @@ const tools = [
     name: 'JSON Formatter',
     description: 'Format, validate, and beautify your JSON code instantly',
   },
+  {
+    slug: 'json-to-typescript',
+    name: 'JSON to TypeScript',
+    description: 'Convert JSON to TypeScript interface definitions instantly',
+  },  
 ];
 
 export default function Home() {

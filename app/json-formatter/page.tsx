@@ -1,9 +1,17 @@
+// app/json-formatter/page.tsx
 'use client';
 
 import { useState, useCallback } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import ToolLayout from '@/components/ToolLayout';
+// 导入提取的函数
+import { 
+  formatJSON, 
+  validateJSON, 
+  getExampleJSON, 
+  copyToClipboard as copyUtil 
+} from './lib/logic';
 
 export default function JsonFormatterPage() {
   const [input, setInput] = useState('');
@@ -11,24 +19,28 @@ export default function JsonFormatterPage() {
   const [error, setError] = useState('');
   const [isMinified, setIsMinified] = useState(false);
 
-  const formatJSON = useCallback(() => {
+  // 使用提取的函数
+  const handleFormat = useCallback(() => {
     setError('');
-    if (!input.trim()) {
-      setOutput('');
-      return;
-    }
-
-    try {
-      const parsed = JSON.parse(input);
-      const formatted = isMinified
-        ? JSON.stringify(parsed)
-        : JSON.stringify(parsed, null, 2);
-      setOutput(formatted);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid JSON');
+    
+    const result = formatJSON(input, isMinified);
+    
+    if (result.success) {
+      setOutput(result.output!);
+    } else {
+      setError(result.error || 'Formatting failed');
       setOutput('');
     }
   }, [input, isMinified]);
+
+  const handleValidate = useCallback(() => {
+    const { valid, error } = validateJSON(input);
+    if (valid) {
+      alert('✅ Valid JSON');
+    } else {
+      alert(`❌ ${error}`);
+    }
+  }, [input]);
 
   const clearAll = () => {
     setInput('');
@@ -38,20 +50,16 @@ export default function JsonFormatterPage() {
 
   const copyToClipboard = async () => {
     if (!output) return;
-    await navigator.clipboard.writeText(output);
-    alert('Copied to clipboard!');
+    const success = await copyUtil(output);
+    alert(success ? 'Copied to clipboard!' : 'Failed to copy');
   };
 
   const loadExample = () => {
-    const example = {
-      name: 'JSON Formatter',
-      version: '1.0.0',
-      features: ['format', 'validate', 'minify'],
-    };
-    setInput(JSON.stringify(example, null, 2));
+    setInput(getExampleJSON());
     setError('');
   };
 
+  // JSX 完全不变
   return (
     <ToolLayout
       title="JSON Formatter & Validator"
@@ -59,7 +67,7 @@ export default function JsonFormatterPage() {
     >
       <div className="flex flex-wrap gap-3 mb-4">
         <button
-          onClick={formatJSON}
+          onClick={handleFormat}  // 改为 handleFormat
           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
         >
           Format JSON
@@ -83,6 +91,12 @@ export default function JsonFormatterPage() {
         >
           Load Example
         </button>
+        <button
+          onClick={handleValidate}  // 新增验证按钮
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+        >
+          Validate
+        </button>
         <label className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg cursor-pointer">
           <input
             type="checkbox"
@@ -94,6 +108,7 @@ export default function JsonFormatterPage() {
         </label>
       </div>
 
+      {/* 输入输出区域保持不变 */}
       <div className="grid md:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium mb-2">Input JSON</label>

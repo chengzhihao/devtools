@@ -6,6 +6,7 @@ import ThemeToggle from './ThemeToggle';
 
 const tools = [
   { slug: 'json-formatter', name: 'JSON Formatter' },
+  { slug: 'json-to-typescript', name: 'JSON → TS' },
 ];
 
 export default function Header() {
